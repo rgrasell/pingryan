@@ -9,20 +9,25 @@ import com.twilio.twiml.voice.Play
 import com.twilio.twiml.voice.Say
 import com.twilio.type.PhoneNumber
 import com.twilio.type.Twiml
-import org.springframework.context.annotation.Configuration
+import org.springframework.stereotype.Service
+import javax.annotation.PostConstruct
 
 
 interface NotificationService {
     fun notify(message: String)
 }
 
-@Configuration
+@Service
 class NotificationServiceImpl(val environment: Environment): NotificationService {
+
+    @PostConstruct
+    fun init() {
+        Twilio.init(environment.getTwilioSid(), environment.getTwilioAuthToken())
+    }
+
     override fun notify(message: String) {
         val prefix = if (environment.isStaging()) "STAGING: " else ""
         val prefixedMessage = prefix + message
-
-        Twilio.init(environment.getTwilioSid(), environment.getTwilioAuthToken())
 
         val from = environment.getFromPhoneNumber()
         val to = environment.getToPhoneNumber()

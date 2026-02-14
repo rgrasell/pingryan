@@ -35,7 +35,7 @@ export function PingForm() {
                 window.location = data.url;
             })
             .catch((reason => {
-                setErrorMessage(reason.message());
+                setErrorMessage(reason.message);
                 setLoading(false);
             }));
     };

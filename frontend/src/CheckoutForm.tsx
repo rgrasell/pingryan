@@ -1,6 +1,6 @@
-import {useEffect, useState} from "react";
+import {useState} from "react";
 import {Alert, Button, Group} from '@mantine/core';
-import {Elements, PaymentElement, useElements, useStripe} from "@stripe/react-stripe-js";
+import {PaymentElement, useElements, useStripe} from "@stripe/react-stripe-js";
 
 export function CheckoutForm(props: {clientSecret: string}) {
     const stripe = useStripe();

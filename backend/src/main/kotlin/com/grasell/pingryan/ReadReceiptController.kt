@@ -10,9 +10,8 @@ class ReadReceiptController {
 
     data class GetReadReceiptResponse(val delivered: Boolean)
 
-    @RequestMapping(method = [RequestMethod.GET], path = ["/readReceipt"])
+    @GetMapping("/readReceipt")
     @CrossOrigin(origins = ["*"])
-    @ResponseBody
     fun getReadReceipt(@RequestParam sessionId: String): GetReadReceiptResponse {
         val session = Session.retrieve(sessionId)
         val paymentIntent = PaymentIntent.retrieve(session.paymentIntent)

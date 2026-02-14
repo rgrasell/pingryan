@@ -25,13 +25,16 @@ class StripeWebhookController(val notificationService: NotificationService, val 
             val event = Webhook.constructEvent(requestBody, signature, environment.getStripeSigningKey())
 
             val dataObjectDeserializer = event.dataObjectDeserializer
+            if (!dataObjectDeserializer.getObject().isPresent) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Unable to deserialize event data")
+            }
             val stripeObject = dataObjectDeserializer.getObject().get()
             println("Got webhook for ${event.type}")
             when (event.type) {
                 "checkout.session.completed" -> {
-                    // This fulfills immediately, even for async payment methods.
                     val checkoutSession = stripeObject as Session
-                    val message = checkoutSession.metadata["message"]!!
+                    val message = checkoutSession.metadata["message"]
+                        ?: return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Missing message metadata")
                     notificationService.notify(message)
                     PaymentIntent.retrieve(checkoutSession.paymentIntent).update(PaymentIntentUpdateParams.builder()
                         .putMetadata("message", message)
@@ -40,9 +43,8 @@ class StripeWebhookController(val notificationService: NotificationService, val 
                     )
                 }
             }
-        }
-        catch (e: SignatureVerificationException) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Bad input");
+        } catch (e: SignatureVerificationException) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Bad input")
         }
 
         return ResponseEntity.status(HttpStatus.OK).body("");

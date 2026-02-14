@@ -17,6 +17,7 @@ interface Environment {
 class EnvironmentImpl : Environment {
     private fun getFromAllSources(key: String): String {
         return System.getProperty(key) ?: System.getenv(key)
+            ?: throw IllegalStateException("Required environment variable '$key' is not set")
     }
 
     override fun getStripeApiKey() = getFromAllSources("STRIPE_API_KEY")

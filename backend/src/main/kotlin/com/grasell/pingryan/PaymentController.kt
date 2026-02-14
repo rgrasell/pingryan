@@ -3,7 +3,6 @@ package com.grasell.pingryan
 import com.stripe.model.PaymentIntent
 import com.stripe.model.checkout.Session
 import com.stripe.param.PaymentIntentCreateParams
-import com.stripe.param.PaymentIntentUpdateParams
 import com.stripe.param.checkout.SessionCreateParams
 import org.springframework.web.bind.annotation.*
 
@@ -12,12 +11,11 @@ import org.springframework.web.bind.annotation.*
 class PaymentController(val environment: Environment) {
 
     data class PaymentIntentRequest(val message: String)
-    data class PaymentIntentReponse(val clientSecret: String)
+    data class PaymentIntentResponse(val clientSecret: String)
 
-    @RequestMapping(method = [RequestMethod.POST], path = ["/paymentIntent"])
+    @PostMapping("/paymentIntent")
     @CrossOrigin(origins = ["*"])
-    @ResponseBody
-    fun paymentIntent(@RequestBody request: PaymentIntentRequest): PaymentIntentReponse {
+    fun paymentIntent(@RequestBody request: PaymentIntentRequest): PaymentIntentResponse {
         val params = PaymentIntentCreateParams.builder()
             .setAmount(100)
             .setCurrency("usd")
@@ -32,16 +30,15 @@ class PaymentController(val environment: Environment) {
 
         val paymentIntent = PaymentIntent.create(params)
 
-        return PaymentIntentReponse(paymentIntent.clientSecret)
+        return PaymentIntentResponse(paymentIntent.clientSecret)
     }
 
 
     data class CheckoutRequest(val message: String)
     data class CheckoutResponse(val url: String)
 
-    @RequestMapping(method = [RequestMethod.POST], path = ["/checkout"])
+    @PostMapping("/checkout")
     @CrossOrigin(origins = ["*"])
-    @ResponseBody
     fun checkout(@RequestBody request: CheckoutRequest): CheckoutResponse {
         val params: SessionCreateParams = SessionCreateParams.builder()
             .setMode(SessionCreateParams.Mode.PAYMENT)

@@ -24,7 +24,7 @@ export function Thankyou(props: {sessionId: string}) {
                 }));
         };
         const interval = setInterval(() => check(), 2000);
-        return () => clearTimeout(interval);
+        return () => clearInterval(interval);
     }, [props.sessionId, delivered]);
 
     return <Group direction="column">
